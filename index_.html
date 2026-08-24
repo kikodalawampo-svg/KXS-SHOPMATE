@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jabrica Engineering Works — POS</title>
+<meta name="description" content="Job Order POS system for Jabrica Engineering Works">
+<meta name="theme-color" content="#7d1a1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jabrica POS">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --maroon:#7d1a1a;--maroon-dark:#5c1111;--maroon-light:#a02020;
+  --cream:#e8e0cc;--cream-light:#f2ece0;--cream-dark:#d4c9b0;
+  --beige:#c8bfa8;--beige-dark:#a89f8a;
+  --surface:#f5f0e8;--surface-card:#faf7f2;
+  --text-primary:#1a0a0a;--text-secondary:#5c4a3a;--text-muted:#8a7a6a;
+  --border:rgba(125,26,26,0.15);--border-strong:rgba(125,26,26,0.30);
+  --radius:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--surface);color:var(--text-primary);min-height:100vh}
+.topbar{background:linear-gradient(135deg,#1a0000 0%,#3a0808 50%,#5c1111 100%);padding:0 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20;box-shadow:0 3px 12px rgba(0,0,0,0.5);min-height:68px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-logo{width:52px;height:52px;flex-shrink:0}
+.brand-name{font-family:'Oswald',Impact,'Arial Narrow',sans-serif;font-size:17px;font-weight:700;color:#fff;letter-spacing:3px;text-transform:uppercase;line-height:1.05}
+.brand-tagline{font-size:9px;color:rgba(255,255,255,0.5);letter-spacing:3px;text-transform:uppercase;margin-top:2px}
+.offline-banner{display:none;position:fixed;bottom:0;left:0;right:0;z-index:999;background:#854f0b;color:#fff;text-align:center;padding:9px 16px;font-size:13px;font-weight:600;letter-spacing:0.5px;box-shadow:0 -2px 8px rgba(0,0,0,0.3)}
+.offline-banner.show{display:block}
+.install-bar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:998;background:linear-gradient(135deg,#1a0000,#5c1111);color:#fff;padding:12px 16px;align-items:center;gap:10px;box-shadow:0 -2px 12px rgba(0,0,0,0.4)}
+.install-bar.show{display:flex}
+.install-bar-txt{flex:1}
+.install-bar-title{font-weight:700;font-family:'Oswald',Impact,sans-serif;letter-spacing:1px;font-size:14px}
+.install-bar-sub{font-size:11px;color:rgba(255,255,255,0.65);margin-top:2px}
+.nav{display:flex;gap:2px;flex-wrap:wrap}
+.nb{background:none;border:1px solid rgba(255,255,255,0.2);padding:7px 12px;border-radius:var(--radius);cursor:pointer;font-size:12px;color:rgba(255,255,255,0.7);font-family:inherit;display:flex;align-items:center;gap:5px;letter-spacing:0.5px;transition:all .15s}
+.nb.active{background:rgba(255,255,255,0.18);color:#fff;border-color:rgba(255,255,255,0.5);font-weight:600}
+.nb:hover:not(.active){background:rgba(255,255,255,0.1);color:#fff}
+.section-header{background:linear-gradient(90deg,var(--maroon-dark) 0%,var(--maroon) 100%);color:#fff;padding:9px 14px;border-radius:var(--radius) var(--radius) 0 0;font-family:'Oswald',Impact,'Arial Narrow',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.content{padding:14px;max-width:720px;margin:0 auto}
+.page{display:none}.page.active{display:block}
+.card{background:var(--surface-card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;overflow:hidden;box-shadow:0 1px 4px rgba(125,26,26,0.08)}
+.card-body{padding:14px}
+.btn{border:1px solid var(--border-strong);background:none;padding:8px 14px;border-radius:var(--radius);cursor:pointer;font-size:13px;font-family:inherit;color:var(--text-primary);transition:all .15s;font-weight:500}
+.btn:hover{background:var(--cream)}
+.btn-primary{background:linear-gradient(135deg,var(--maroon-dark),var(--maroon));color:#fff;border-color:transparent;box-shadow:0 2px 4px rgba(125,26,26,0.3)}
+.btn-primary:hover{background:linear-gradient(135deg,var(--maroon),var(--maroon-light))}
+.btn-danger{background:#fcebeb;color:#a32d2d;border-color:#f09595}
+.btn-success{background:#eaf3de;color:#3b6d11;border-color:#97c459}
+.btn-outline{background:none;border:1px solid var(--maroon);color:var(--maroon)}
+.btn-outline:hover{background:var(--maroon);color:#fff}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-hdr{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.35);color:#fff;padding:4px 10px;font-size:11px;letter-spacing:0.5px}
+.btn-hdr:hover{background:rgba(255,255,255,0.25)}
+/* NEW: Record Payment button style */
+.btn-pay{background:linear-gradient(135deg,#1a4a8a,#2563c7);color:#fff;border-color:transparent;box-shadow:0 2px 4px rgba(26,74,138,0.3)}
+.btn-pay:hover{background:linear-gradient(135deg,#2563c7,#3b7de8)}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--border-strong);border-radius:var(--radius);font-size:13px;font-family:inherit;background:#fff;color:var(--text-primary);margin-bottom:8px;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--maroon);box-shadow:0 0 0 2px rgba(125,26,26,0.1)}
+label{font-size:12px;color:var(--text-secondary);display:block;margin-bottom:3px;font-weight:600;letter-spacing:0.3px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.fr{grid-template-columns:1fr}.nb{padding:6px 8px;font-size:11px}.brand-name{font-size:14px}}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:0.3px}
+.b-pending{background:#faeeda;color:#854f0b;border:1px solid #ef9f27}
+.b-inprogress{background:#e6f1fb;color:#185fa5;border:1px solid #85b7eb}
+.b-done{background:#eaf3de;color:#3b6d11;border:1px solid #97c459}
+.b-released{background:var(--cream);color:var(--maroon-dark);border:1px solid var(--beige-dark)}
+/* NEW: Payment status badges */
+.b-paid{background:#eaf3de;color:#2d6a0a;border:1px solid #7ab648}
+.b-partial{background:#fff3cd;color:#7d5a00;border:1px solid #ffc107}
+.b-unpaid{background:#fcebeb;color:#a32d2d;border:1px solid #f09595}
+.ji{background:var(--surface-card);border:1px solid var(--border);border-left:4px solid var(--maroon);border-radius:var(--radius);padding:12px 15px;margin-bottom:9px;cursor:pointer;transition:all .15s;box-shadow:0 1px 3px rgba(125,26,26,0.06)}
+.ji:hover{border-left-color:var(--maroon-light);box-shadow:0 3px 10px rgba(125,26,26,0.15);transform:translateX(2px)}
+.jrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.jno{font-size:11px;color:var(--maroon);font-weight:700;letter-spacing:0.5px}
+.jname{font-size:14px;font-weight:600;margin:2px 0}
+.jmeta{font-size:12px;color:var(--text-muted)}
+.modal-wrap{display:none;position:fixed;inset:0;background:rgba(10,0,0,0.55);z-index:100;align-items:center;justify-content:center;padding:14px}
+.modal-wrap.open{display:flex}
+.modal{background:var(--surface-card);border-radius:var(--radius);width:100%;max-width:540px;max-height:92vh;overflow-y:auto;border:1px solid var(--border);box-shadow:0 8px 32px rgba(125,26,26,0.25)}
+.mhd-bar{background:linear-gradient(135deg,#1a0000,var(--maroon));padding:13px 16px;display:flex;align-items:center;justify-content:space-between}
+.mhd-no{font-size:11px;color:rgba(255,255,255,0.65);letter-spacing:0.5px}
+.mhd-name{font-family:'Oswald',Impact,sans-serif;font-size:16px;font-weight:700;color:#fff;letter-spacing:1px}
+.mbody{padding:16px}
+.mfoot{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;background:var(--cream-light)}
+.svc-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-left:3px solid var(--beige-dark);border-radius:var(--radius);margin-bottom:6px;background:#fff;transition:all .15s}
+.svc-row:has(input:checked){border-left-color:var(--maroon);background:rgba(125,26,26,0.025)}
+.mat-row{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:6px;align-items:center;margin-bottom:6px}
+.mat-row input{margin:0}
+.sumbox{background:var(--cream-light);border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-top:10px}
+.srow{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;color:var(--text-secondary)}
+.srow.total{font-weight:700;font-size:16px;border-top:2px solid var(--maroon);margin-top:8px;padding-top:10px;color:var(--maroon-dark)}
+.chgbox{background:linear-gradient(135deg,#eaf3de,#d4edb8);border:1px solid #97c459;border-radius:var(--radius);padding:14px;margin-top:12px;text-align:center}
+.chglabel{font-family:'Oswald',Impact,sans-serif;font-size:11px;color:#3b6d11;margin-bottom:4px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.chgval{font-size:36px;font-weight:800;color:#2d5a0a}
+/* NEW: payment info box */
+.paybox{border-radius:var(--radius);padding:12px;margin-top:8px;border:1px solid var(--border)}
+.paybox.unpaid{background:#fef5f5;border-color:#f09595}
+.paybox.partial{background:#fffdf0;border-color:#ffc107}
+.paybox.paid{background:#f0fae8;border-color:#97c459}
+.pay-row{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;color:var(--text-secondary)}
+.pay-row.outstanding{font-weight:700;font-size:14px;color:#a32d2d;border-top:1px solid var(--border);margin-top:6px;padding-top:8px}
+.pay-row.outstanding.zero{color:#3b6d11}
+/* NEW: payment history */
+.ph-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px}
+.ph-row:last-child{border-bottom:none}
+.ph-date{color:var(--text-muted);font-size:11px}
+.ph-amt{font-weight:700;color:var(--maroon-dark)}
+.ph-bal{font-size:11px;color:var(--text-secondary)}
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px}
+.metric{background:var(--surface-card);border:1px solid var(--border);border-top:3px solid var(--maroon);border-radius:var(--radius);padding:12px;box-shadow:0 1px 3px rgba(125,26,26,0.06)}
+/* NEW: outstanding metric accent */
+.metric.outstanding-metric{border-top-color:#a32d2d}
+.mlabel{font-size:10px;color:var(--text-muted);margin-bottom:4px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.mval{font-size:18px;font-weight:700;color:var(--maroon-dark)}
+.mval.danger{color:#a32d2d}
+.msub{font-size:11px;color:var(--text-muted);margin-top:2px}
+.rtabs{display:flex;gap:0;margin-bottom:14px;border:1px solid var(--border-strong);border-radius:var(--radius);overflow:hidden;background:var(--cream-light)}
+.rtab{background:none;border:none;border-right:1px solid var(--border-strong);padding:9px 14px;font-size:12px;font-family:inherit;color:var(--text-secondary);cursor:pointer;flex:1;display:flex;align-items:center;justify-content:center;gap:5px;font-weight:700;letter-spacing:0.5px;transition:all .15s;text-transform:uppercase}
+.rtab:last-child{border-right:none}
+.rtab.active{background:linear-gradient(135deg,#1a0000,var(--maroon));color:#fff}
+.rtab:hover:not(.active){background:var(--cream)}
+.pnav{display:flex;align-items:center;gap:8px;margin-bottom:14px;background:var(--cream-light);border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px}
+.pnav button{background:var(--maroon);border:none;border-radius:var(--radius);padding:6px 11px;cursor:pointer;color:#fff;font-family:inherit;transition:background .15s}
+.pnav button:hover{background:var(--maroon-light)}
+.plabel{font-family:'Oswald',Impact,sans-serif;font-size:15px;font-weight:700;flex:1;text-align:center;color:var(--maroon-dark);letter-spacing:1px;text-transform:uppercase}
+.bkrow{display:flex;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;gap:10px}
+.bkrow:last-child{border-bottom:none}
+.bkbar-bg{height:5px;background:var(--cream);border-radius:3px;margin-top:4px}
+.bkbar-fill{height:5px;background:linear-gradient(90deg,var(--maroon-dark),var(--maroon-light));border-radius:3px}
+.chart-wrap{position:relative;width:100%}
+.divider{height:1px;background:var(--border);margin:10px 0}
+.empty{text-align:center;padding:32px 16px;color:var(--text-muted);font-size:13px}
+.search-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.search-row select,.search-row input{margin:0}
+.search-row select{width:auto;flex-shrink:0}
+.search-row input{flex:1;min-width:120px}
+.stat-banner{background:linear-gradient(135deg,#1a0000 0%,var(--maroon) 100%);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;color:#fff;box-shadow:0 3px 10px rgba(125,26,26,0.3)}
+.stat-item{text-align:center}
+.stat-item:first-child{text-align:left}
+.stat-item:last-child{text-align:right}
+.stat-label{font-size:10px;color:rgba(255,255,255,0.65);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:3px;font-weight:700}
+.stat-val{font-family:'Oswald',Impact,sans-serif;font-size:20px;font-weight:700;letter-spacing:1px}
+.stat-val.warn{color:#ffc107}
+.stat-sub{font-size:11px;color:rgba(255,255,255,0.55);margin-top:2px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div>
+      <div class="brand-name">KXS SHOPMATE</div>
+      <div class="brand-tagline" id="tbar-date"></div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nb active" onclick="showPage('jobs')"><i class="ti ti-clipboard-list"></i> Jobs</button>
+    <button class="nb" onclick="showPage('new')"><i class="ti ti-plus"></i> New</button>
+    <button class="nb" onclick="showPage('reports')"><i class="ti ti-chart-bar"></i> Reports</button>
+    <button class="nb" onclick="showPage('settings')"><i class="ti ti-settings"></i> Settings</button>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- JOBS PAGE -->
+  <div class="page active" id="page-jobs">
+    <div class="search-row">
+      <select id="f-status" onchange="renderJobs()">
+        <option value="">All Job Status</option>
+        <option value="Pending">Pending</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Done">Done</option>
+        <option value="Released">Released</option>
+      </select>
+      <select id="f-pay" onchange="renderJobs()">
+        <option value="">All Payment</option>
+        <option value="Paid">Fully Paid</option>
+        <option value="Partially Paid">Partially Paid</option>
+        <option value="Unpaid">Unpaid</option>
+          <option value="Unpaid">Unpaid</option>
+      </select>
+      <input type="text" id="f-search" placeholder="Search customer or JO..." oninput="renderJobs()">
+    </div>
+    <div id="jobs-list"></div>
+  </div>
+
+  <!-- NEW JOB PAGE -->
+  <div class="page" id="page-new">
+    <div class="card">
+      <div class="section-header"><span><i class="ti ti-user"></i> Customer & Job Details</span></div>
+      <div class="card-body">
+        <div class="fr">
+          <div><label>Customer name</label><input id="n-name" type="text" placeholder="Juan Dela Cruz"></div>
+          <div><label>Contact number</label><input id="n-contact" type="text" placeholder="09xx-xxx-xxxx"></div>
+        </div>
+        <div class="fr">
+          <div><label>Date in</label><input id="n-datein" type="date"></div>
+          <div><label>Target date out</label><input id="n-dateout" type="date"></div>
+        </div>
+        <label>Work description</label>
+        <textarea id="n-desc" rows="2" placeholder="Describe the work to be done..."></textarea>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-header">
+        <span><i class="ti ti-tool"></i> Services</span>
+        <button class="btn btn-sm btn-hdr" onclick="addCustomSvc()"><i class="ti ti-plus"></i> Add</button>
+      </div>
+      <div class="card-body" style="padding-top:10px"><div id="svc-list"></div></div>
+    </div>
+    <div class="card">
+      <div class="section-header">
+        <span><i class="ti ti-package"></i> Materials Used</span>
+        <button class="btn btn-sm btn-hdr" onclick="addMat()"><i class="ti ti-plus"></i> Add</button>
+      </div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:6px;margin-bottom:6px">
+          <div style="font-size:10px;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.5px">Material</div>
+          <div style="font-size:10px;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.5px">Qty</div>
+          <div style="font-size:10px;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.5px">₱/unit</div>
+          <div></div>
+        </div>
+        <div id="mat-list"></div>
+        <div class="divider"></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-secondary);font-weight:700">
+          <span>Materials subtotal</span><span id="mat-sub">₱0.00</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-header"><span><i class="ti ti-calculator"></i> Summary & Checkout</span></div>
+      <div class="card-body">
+        <div class="sumbox">
+          <div class="srow"><span>Services subtotal</span><span id="s-svc">₱0.00</span></div>
+          <div class="srow"><span>Materials subtotal</span><span id="s-mat">₱0.00</span></div>
+          <div class="srow total"><span>TOTAL</span><span id="s-total">₱0.00</span></div>
+        </div>
+        <div style="margin-top:14px">
+          <label>Cash tendered</label>
+          <input id="n-cash" type="number" placeholder="0" oninput="calcChg()" style="font-size:22px;font-weight:700;color:var(--maroon-dark)">
+        </div>
+        <div id="chg-box" style="display:none" class="chgbox">
+          <div class="chglabel">Change</div>
+          <div class="chgval" id="chg-val">₱0.00</div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <button class="btn btn-outline" style="flex:1" onclick="savePending()"><i class="ti ti-device-floppy"></i> Save pending</button>
+          <button class="btn btn-primary" style="flex:1" onclick="doCheckout()"><i class="ti ti-cash"></i> Checkout</button>
+        </div>
+      </div>
+    </div>
+    <!-- NEW: Payment Information card -->
+    <div class="card">
+      <div class="section-header"><span><i class="ti ti-credit-card"></i> Payment Information</span></div>
+      <div class="card-body">
+        <div class="fr">
+          <div>
+            <label>Total Amount</label>
+            <input id="n-pay-total" type="number" placeholder="0" oninput="calcPayment()" readonly style="background:var(--cream-light);color:var(--maroon-dark);font-weight:700">
+          </div>
+          <div>
+            <label>Amount Paid</label>
+            <input id="n-pay-paid" type="number" placeholder="0" oninput="calcPayment()" min="0">
+          </div>
+        </div>
+        <div class="paybox unpaid" id="pay-summary-box">
+          <div class="pay-row"><span>Total Amount</span><span id="ps-total">₱0.00</span></div>
+          <div class="pay-row"><span>Amount Paid</span><span id="ps-paid">₱0.00</span></div>
+          <div class="pay-row outstanding" id="ps-outstanding-row"><span>Outstanding Balance</span><span id="ps-outstanding">₱0.00</span></div>
+        </div>
+        <div style="margin-top:10px;display:flex;align-items:center;gap:10px">
+          <div style="font-size:12px;color:var(--text-secondary);font-weight:600">Payment Status:</div>
+          <span class="badge b-unpaid" id="ps-status-badge">Unpaid</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS PAGE -->
+  <div class="page" id="page-settings">
+    <div class="card">
+      <div class="section-header"><span><i class="ti ti-clock"></i> Date, Time & Timezone</span></div>
+      <div class="card-body">
+        <div style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;padding:10px;background:var(--cream-light);border-radius:var(--radius);border:1px solid var(--border)">
+          <i class="ti ti-info-circle"></i> The date and time shown in the topbar and used for sales reports will follow the timezone you set here. Data is saved in your browser.
+        </div>
+
+        <label>Timezone</label>
+        <select id="cfg-tz" onchange="previewTime()" style="margin-bottom:12px">
+          <optgroup label="Philippines">
+            <option value="Asia/Manila">Asia/Manila — Philippine Standard Time (PST, UTC+8)</option>
+          </optgroup>
+          <optgroup label="Asia">
+            <option value="Asia/Singapore">Asia/Singapore (SGT, UTC+8)</option>
+            <option value="Asia/Hong_Kong">Asia/Hong_Kong (HKT, UTC+8)</option>
+            <option value="Asia/Tokyo">Asia/Tokyo (JST, UTC+9)</option>
+            <option value="Asia/Seoul">Asia/Seoul (KST, UTC+9)</option>
+            <option value="Asia/Shanghai">Asia/Shanghai (CST, UTC+8)</option>
+            <option value="Asia/Bangkok">Asia/Bangkok (ICT, UTC+7)</option>
+            <option value="Asia/Jakarta">Asia/Jakarta (WIB, UTC+7)</option>
+            <option value="Asia/Kolkata">Asia/Kolkata (IST, UTC+5:30)</option>
+            <option value="Asia/Dubai">Asia/Dubai (GST, UTC+4)</option>
+          </optgroup>
+          <optgroup label="Pacific">
+            <option value="Pacific/Auckland">Pacific/Auckland (NZST, UTC+12)</option>
+            <option value="Pacific/Honolulu">Pacific/Honolulu (HST, UTC-10)</option>
+          </optgroup>
+          <optgroup label="Australia">
+            <option value="Australia/Sydney">Australia/Sydney (AEST, UTC+10)</option>
+            <option value="Australia/Perth">Australia/Perth (AWST, UTC+8)</option>
+          </optgroup>
+          <optgroup label="Europe">
+            <option value="Europe/London">Europe/London (GMT/BST)</option>
+            <option value="Europe/Paris">Europe/Paris (CET, UTC+1)</option>
+            <option value="Europe/Moscow">Europe/Moscow (MSK, UTC+3)</option>
+          </optgroup>
+          <optgroup label="Americas">
+            <option value="America/New_York">America/New_York (EST/EDT)</option>
+            <option value="America/Chicago">America/Chicago (CST/CDT)</option>
+            <option value="America/Denver">America/Denver (MST/MDT)</option>
+            <option value="America/Los_Angeles">America/Los_Angeles (PST/PDT)</option>
+            <option value="America/Sao_Paulo">America/Sao_Paulo (BRT, UTC-3)</option>
+          </optgroup>
+          <optgroup label="Africa / Middle East">
+            <option value="Africa/Cairo">Africa/Cairo (EET, UTC+2)</option>
+            <option value="Africa/Nairobi">Africa/Nairobi (EAT, UTC+3)</option>
+          </optgroup>
+        </select>
+
+        <label>Date Format</label>
+        <select id="cfg-datefmt" onchange="previewTime()" style="margin-bottom:12px">
+          <option value="long">Full — Monday, August 14, 2026</option>
+          <option value="medium">Medium — Aug 14, 2026</option>
+          <option value="short">Short — 08/14/2026</option>
+          <option value="iso">ISO — 2026-08-14</option>
+        </select>
+
+        <label>Time Format</label>
+        <select id="cfg-timefmt" onchange="previewTime()" style="margin-bottom:12px">
+          <option value="12">12-hour — 4:42 PM</option>
+          <option value="24">24-hour — 16:42</option>
+        </select>
+
+        <!-- Live Preview -->
+        <div style="background:linear-gradient(135deg,#1a0000,var(--maroon));border-radius:var(--radius);padding:16px;margin:14px 0;text-align:center">
+          <div style="font-size:11px;color:rgba(255,255,255,0.6);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px">Current Date & Time Preview</div>
+          <div id="tz-preview-date" style="font-family:'Oswald',Impact,sans-serif;font-size:20px;font-weight:700;color:#fff;letter-spacing:1px"></div>
+          <div id="tz-preview-time" style="font-size:28px;font-weight:800;color:#fff;margin-top:4px;font-family:'Oswald',Impact,sans-serif;letter-spacing:2px"></div>
+          <div id="tz-preview-zone" style="font-size:11px;color:rgba(255,255,255,0.55);margin-top:6px;letter-spacing:1px"></div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <button class="btn btn-primary" style="flex:1" onclick="saveSettings()"><i class="ti ti-check"></i> Save Settings</button>
+          <button class="btn btn-outline" onclick="resetSettings()"><i class="ti ti-refresh"></i> Reset to Default</button>
+        </div>
+        <div id="settings-saved-msg" style="display:none;margin-top:10px;background:#eaf3de;border:1px solid #97c459;border-radius:var(--radius);padding:10px;text-align:center;font-size:13px;color:#3b6d11;font-weight:600">
+          <i class="ti ti-circle-check"></i> Settings saved! Date and time updated.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-header"><span><i class="ti ti-building-store"></i> Business Information</span></div>
+      <div class="card-body">
+        <label>Business Name</label>
+        <input id="cfg-bizname" type="text" placeholder="Jabrica Engineering Works">
+        <label>Address / Location</label>
+        <input id="cfg-address" type="text" placeholder="e.g. Calaca, Batangas">
+        <label>Contact Number</label>
+        <input id="cfg-phone" type="text" placeholder="09xx-xxx-xxxx">
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <button class="btn btn-primary" style="flex:1" onclick="saveBizSettings()"><i class="ti ti-check"></i> Save Business Info</button>
+        </div>
+        <div id="biz-saved-msg" style="display:none;margin-top:10px;background:#eaf3de;border:1px solid #97c459;border-radius:var(--radius);padding:10px;text-align:center;font-size:13px;color:#3b6d11;font-weight:600">
+          <i class="ti ti-circle-check"></i> Business info saved! Will appear on receipts.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORTS PAGE -->
+  <div class="page" id="page-reports">
+    <div class="rtabs">
+      <button class="rtab active" onclick="setRtab('daily')"><i class="ti ti-calendar-day"></i> Daily</button>
+      <button class="rtab" onclick="setRtab('weekly')"><i class="ti ti-calendar-week"></i> Weekly</button>
+      <button class="rtab" onclick="setRtab('monthly')"><i class="ti ti-calendar-month"></i> Monthly</button>
+    </div>
+    <div id="report-body"></div>
+  </div>
+
+</div>
+
+<!-- JOB DETAIL MODAL -->
+<div class="modal-wrap" id="mod-job">
+  <div class="modal">
+    <div class="mhd-bar">
+      <div>
+        <div class="mhd-no" id="mod-jno"></div>
+        <div class="mhd-name" id="mod-jname"></div>
+      </div>
+      <button class="btn btn-sm" onclick="closeModal('mod-job')" style="background:rgba(255,255,255,0.15);border-color:rgba(255,255,255,0.3);color:#fff"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="mbody" id="mod-jbody"></div>
+    <div class="mfoot" id="mod-jfoot"></div>
+  </div>
+</div>
+
+<!-- NEW: Record Payment Modal -->
+<div class="modal-wrap" id="mod-pay">
+  <div class="modal">
+    <div class="mhd-bar" style="background:linear-gradient(135deg,#0a1a40,#1a4a8a)">
+      <div>
+        <div class="mhd-no" id="pay-jno"></div>
+        <div class="mhd-name">Record Payment</div>
+      </div>
+      <button class="btn btn-sm" onclick="closeModal('mod-pay')" style="background:rgba(255,255,255,0.15);border-color:rgba(255,255,255,0.3);color:#fff"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="mbody">
+      <div id="pay-info-box" style="margin-bottom:14px"></div>
+      <label>Payment Amount</label>
+      <input id="pay-amount" type="number" placeholder="Enter amount to pay" min="0" oninput="calcPayPreview()" style="font-size:18px;font-weight:700">
+      <div id="pay-preview" style="display:none;background:var(--cream-light);border:1px solid var(--border);border-radius:var(--radius);padding:10px;margin-top:4px">
+        <div class="pay-row"><span>Previous Amount Paid</span><span id="pp-prev">₱0.00</span></div>
+        <div class="pay-row"><span>This Payment</span><span id="pp-this">₱0.00</span></div>
+        <div class="pay-row" style="font-weight:700;border-top:1px solid var(--border);margin-top:6px;padding-top:8px;color:var(--maroon-dark)"><span>New Total Paid</span><span id="pp-new">₱0.00</span></div>
+        <div class="pay-row outstanding" id="pp-out-row"><span>New Outstanding Balance</span><span id="pp-out">₱0.00</span></div>
+        <div style="margin-top:8px;display:flex;align-items:center;gap:8px"><span style="font-size:12px;color:var(--text-secondary)">New Payment Status:</span><span class="badge" id="pp-status">Unpaid</span></div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-sm" onclick="closeModal('mod-pay')">Cancel</button>
+      <button class="btn btn-sm btn-pay" onclick="confirmPayment()"><i class="ti ti-check"></i> Confirm Payment</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SVCS_PRESET=[
+  {name:'',price:0,custom:true},
+  {name:'',price:0,custom:true},
+  {name:'',price:0,custom:true},
+  {name:'',price:0,custom:true},
+  {name:'',price:0,custom:true},
+  {name:'',price:0,custom:true},
+];
+let S={
+  jobs:JSON.parse(localStorage.getItem('jbw_jobs')||'[]'),
+  svcs:JSON.parse(JSON.stringify(SVCS_PRESET)),
+  mats:[],editId:null,
+  rtab:'daily',dOff:0,wOff:0,mOff:0,
+  payJobId:null,
+};
+let chartInst=null;
+
+// Migrate existing jobs to add payment fields if missing
+S.jobs=S.jobs.map(j=>{
+  if(j.amountPaid===undefined) j.amountPaid=0;
+  if(!j.paymentHistory) j.paymentHistory=[];
+  if(!j.paymentStatus) j.paymentStatus=calcPayStatus(j.total,j.amountPaid);
+  return j;
+});
+
+function save(){localStorage.setItem('jbw_jobs',JSON.stringify(S.jobs))}
+function uid(){return 'JO-'+Date.now().toString().slice(-6)}
+function fmt(n){return '₱'+Number(n).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fmtS(n){return n>=1000?'₱'+(n/1000).toFixed(1)+'k':'₱'+Math.round(n)}
+function today(){return new Date().toISOString().slice(0,10)}
+function isoD(d){return d.toISOString().slice(0,10)}
+function addDays(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r}
+function startOfWeek(d){const r=new Date(d);r.setDate(r.getDate()-r.getDay());return r}
+function dk(j){return(j.dateIn||j.createdAt||'').slice(0,10)}
+
+// NEW: Payment helpers
+function calcPayStatus(total,paid){
+  const t=Number(total)||0,p=Number(paid)||0;
+  if(p<=0) return 'Unpaid';
+  if(p>=t) return 'Paid';
+  return 'Partially Paid';
+}
+// Display-friendly labels (UI only)
+function payStatusLabel(status){
+  if(status==='Paid') return 'Fully Paid';
+  if(status==='Unpaid') return 'Unpaid';
+  return status; // Partially Paid stays as-is
+}
+function outstandingBal(total,paid){
+  return Math.max(0, (Number(total)||0)-(Number(paid)||0));
+}
+function payBadgeClass(status){
+  if(status==='Paid') return 'b-paid';
+  if(status==='Partially Paid') return 'b-partial';
+  return 'b-unpaid';
+}
+function payBoxClass(status){
+  if(status==='Paid') return 'paid';
+  if(status==='Partially Paid') return 'partial';
+  return 'unpaid';
+}
+function fmtDate(iso){
+  return new Date(iso).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'});
+}
+
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  const map={jobs:0,new:1,reports:2};
+  document.querySelectorAll('.nb')[map[p]].classList.add('active');
+  if(p==='new')initNew();
+  if(p==='jobs')renderJobs();
+  if(p==='reports')renderReport();
+}
+
+function initNew(){
+  S.svcs=JSON.parse(JSON.stringify(SVCS_PRESET));
+  S.mats=[];S.editId=null;
+  ['n-name','n-contact','n-desc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('n-datein').value=today();
+  document.getElementById('n-dateout').value='';
+  document.getElementById('n-cash').value='';
+  document.getElementById('n-pay-paid').value='';
+  document.getElementById('chg-box').style.display='none';
+  renderSvcs();renderMats();updateTotals();
+}
+
+function renderSvcs(){
+  const c=document.getElementById('svc-list');c.innerHTML='';
+  S.svcs.forEach((s,i)=>{
+    const d=document.createElement('div');d.className='svc-row';
+    // Custom rows (blank input) vs preset named rows
+    const nameField = s.custom
+      ? `<input type="text" value="${s.name}" placeholder="Enter job description..." onchange="S.svcs[${i}].name=this.value" style="flex:1;margin:0;font-size:13px;color:var(--text-primary);font-weight:500;border:none;border-bottom:1px solid var(--border-strong);border-radius:0;background:transparent;padding:2px 4px">`
+      : `<label for="sc-${i}" style="flex:1;margin:0;font-size:13px;color:var(--text-primary);cursor:pointer;font-weight:500">${s.name}</label>`;
+    d.innerHTML=`<input type="checkbox" id="sc-${i}" onchange="updateTotals()" style="width:16px;margin:0;flex-shrink:0;cursor:pointer;accent-color:var(--maroon)">
+      ${nameField}
+      <div style="display:flex;align-items:center;gap:4px;flex-shrink:0">
+        <span style="font-size:12px;color:var(--text-muted)">₱</span>
+        <input type="number" value="${s.price}" onchange="S.svcs[${i}].price=+this.value;updateTotals()" style="width:80px;margin:0;font-size:13px;text-align:right;font-weight:600">
+      </div>`;
+    c.appendChild(d);
+  });
+}
+function addCustomSvc(){S.svcs.push({name:'',price:0,custom:true});renderSvcs()}
+
+function renderMats(){
+  const c=document.getElementById('mat-list');c.innerHTML='';
+  S.mats.forEach((m,i)=>{
+    const d=document.createElement('div');d.className='mat-row';
+    d.innerHTML=`<input type="text" value="${m.name}" placeholder="e.g. Welding rod" onchange="S.mats[${i}].name=this.value" style="margin:0;font-size:12px">
+      <input type="number" value="${m.qty}" placeholder="Qty" min="1" onchange="S.mats[${i}].qty=+this.value;updateTotals()" style="margin:0;font-size:12px">
+      <input type="number" value="${m.price}" placeholder="0" onchange="S.mats[${i}].price=+this.value;updateTotals()" style="margin:0;font-size:12px">
+      <button class="btn btn-sm btn-danger" onclick="rmMat(${i})" style="padding:5px 8px"><i class="ti ti-trash"></i></button>`;
+    c.appendChild(d);
+  });
+}
+function addMat(){S.mats.push({name:'',qty:1,price:0});renderMats()}
+function rmMat(i){S.mats.splice(i,1);renderMats();updateTotals()}
+
+function checkedSvcs(){
+  // Sync live text input values for custom rows before reading
+  S.svcs.forEach((s,i)=>{
+    if(s.custom){
+      const row=document.querySelectorAll('#svc-list .svc-row')[i];
+      if(row){const inp=row.querySelector('input[type="text"]');if(inp)s.name=inp.value;}
+    }
+  });
+  return S.svcs.filter((_,i)=>{const cb=document.getElementById('sc-'+i);return cb&&cb.checked});
+}
+function updateTotals(){
+  const sv=checkedSvcs().reduce((a,s)=>a+Number(s.price),0);
+  const mt=S.mats.reduce((a,m)=>a+(m.qty*m.price),0);
+  const total=sv+mt;
+  document.getElementById('s-svc').textContent=fmt(sv);
+  document.getElementById('s-mat').textContent=fmt(mt);
+  document.getElementById('mat-sub').textContent=fmt(mt);
+  document.getElementById('s-total').textContent=fmt(total);
+  // Sync total to payment box
+  document.getElementById('n-pay-total').value=total||'';
+  calcChg();
+  calcPayment();
+}
+function calcChg(){
+  const sv=checkedSvcs().reduce((a,s)=>a+Number(s.price),0);
+  const mt=S.mats.reduce((a,m)=>a+(m.qty*m.price),0);
+  const total=sv+mt;
+  const cash=Number(document.getElementById('n-cash').value)||0;
+  const box=document.getElementById('chg-box');
+  if(cash>0){
+    box.style.display='block';
+    const chg=cash-total;
+    document.getElementById('chg-val').textContent=fmt(Math.max(0,chg));
+    document.getElementById('chg-val').style.color=chg>=0?'#2d5a0a':'#a32d2d';
+  }else box.style.display='none';
+}
+
+// NEW: Live payment calculation in New Job form
+function calcPayment(){
+  const total=Number(document.getElementById('n-pay-total').value)||0;
+  const paid=Math.min(Number(document.getElementById('n-pay-paid').value)||0, total);
+  const outstanding=outstandingBal(total,paid);
+  const status=calcPayStatus(total,paid);
+  document.getElementById('ps-total').textContent=fmt(total);
+  document.getElementById('ps-paid').textContent=fmt(paid);
+  document.getElementById('ps-outstanding').textContent=fmt(outstanding);
+  const outRow=document.getElementById('ps-outstanding-row');
+  outRow.className='pay-row outstanding'+(outstanding===0?' zero':'');
+  const badge=document.getElementById('ps-status-badge');
+  badge.textContent=payStatusLabel(status);
+  badge.className='badge '+payBadgeClass(status);
+  const box=document.getElementById('pay-summary-box');
+  box.className='paybox '+payBoxClass(status);
+}
+
+function buildJob(status){
+  const svcs=checkedSvcs().map(s=>({name:s.name,price:Number(s.price)}));
+  const mats=S.mats.filter(m=>m.name);
+  const svcT=svcs.reduce((a,s)=>a+s.price,0);
+  const matT=mats.reduce((a,m)=>a+(m.qty*m.price),0);
+  const total=svcT+matT;
+  const amountPaid=Math.min(Number(document.getElementById('n-pay-paid').value)||0, total);
+  const paymentStatus=calcPayStatus(total,amountPaid);
+  // If this is an edit, preserve existing payment history
+  const existingJob=S.jobs.find(j=>j.id===S.editId);
+  const paymentHistory=existingJob?existingJob.paymentHistory||[]:[];
+  // If initial paid > 0, record it
+  if(!S.editId&&amountPaid>0){
+    paymentHistory.push({date:new Date().toISOString(),amount:amountPaid,balance:outstandingBal(total,amountPaid)});
+  }
+  return{
+    id:S.editId||uid(),
+    customer:document.getElementById('n-name').value||'(no name)',
+    contact:document.getElementById('n-contact').value,
+    dateIn:document.getElementById('n-datein').value,
+    dateOut:document.getElementById('n-dateout').value,
+    desc:document.getElementById('n-desc').value,
+    services:svcs,materials:mats,
+    svcTotal:svcT,matTotal:matT,total,
+    status,
+    cash:Number(document.getElementById('n-cash').value)||0,
+    createdAt:new Date().toISOString(),
+    // NEW payment fields
+    amountPaid,paymentStatus,paymentHistory,
+  };
+}
+function upsertJob(job){
+  const idx=S.jobs.findIndex(j=>j.id===job.id);
+  if(idx>=0)S.jobs[idx]=job;else S.jobs.unshift(job);save();
+}
+function savePending(){
+  if(!document.getElementById('n-name').value){alert('Enter customer name.');return;}
+  const job=buildJob('Pending');upsertJob(job);alert('Job saved: '+job.id);showPage('jobs');
+}
+function doCheckout(){
+  if(!document.getElementById('n-name').value){alert('Enter customer name.');return;}
+  const sv=checkedSvcs().reduce((a,s)=>a+Number(s.price),0);
+  const mt=S.mats.reduce((a,m)=>a+(m.qty*m.price),0);
+  const total=sv+mt;
+  const cash=Number(document.getElementById('n-cash').value)||0;
+  if(cash<total){alert('Cash tendered is less than the total amount.');return;}
+  const job=buildJob('Released');
+  // If cash >= total, mark as fully paid
+  if(cash>=total){
+    job.amountPaid=total;
+    job.paymentStatus='Paid';
+    if(job.paymentHistory.length===0){
+      job.paymentHistory.push({date:new Date().toISOString(),amount:total,balance:0});
+    }
+  }
+  upsertJob(job);printReceipt(job);
+  alert('Job released! Change: '+fmt(cash-total));showPage('jobs');
+}
+
+function printReceipt(j){
+  const w=window.open('','_blank','width=380,height=720');if(!w)return;
+  const outstanding=outstandingBal(j.total,j.amountPaid||0);
+  w.document.write(`<!DOCTYPE html><html><head><title>Receipt ${j.id}</title><style>
+    @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@700&display=swap');
+    body{font-family:monospace;font-size:12px;padding:16px;max-width:300px;margin:0 auto}
+    h2{text-align:center;font-size:15px;margin-bottom:2px;font-family:'Oswald',Impact,sans-serif;letter-spacing:2px}
+    .sub{text-align:center;font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:2px}
+    .center{text-align:center}.right{text-align:right}
+    hr{border:none;border-top:1px dashed #999;margin:8px 0}
+    table{width:100%}td{padding:2px 0;vertical-align:top}
+    .bold{font-weight:bold;font-size:13px}
+    .pay-status{text-align:center;font-weight:bold;font-size:13px;padding:4px;border:1px solid #999;margin:6px 0}
+  </style></head><body>
+  <h2>JABRICA ENGINEERING WORKS</h2>
+  <div class="sub">Job Order Receipt</div>
+  <div class="center" style="font-size:10px;margin-bottom:6px">${new Date(j.createdAt).toLocaleString('en-PH')}</div>
+  <hr>
+  <div><b>JO#:</b> ${j.id}</div>
+  <div><b>Customer:</b> ${j.customer}</div>
+  <div><b>Contact:</b> ${j.contact||'—'}</div>
+  <div><b>Date in:</b> ${j.dateIn||'—'}</div>
+  ${j.dateOut?`<div><b>Target out:</b> ${j.dateOut}</div>`:''}
+  <div><b>Work:</b> ${j.desc||'—'}</div>
+  <hr>
+  <b>Services:</b>
+  <table>${j.services.map(s=>`<tr><td>${s.name}</td><td class="right">${fmt(s.price)}</td></tr>`).join('')||'<tr><td colspan="2">None</td></tr>'}</table>
+  ${j.materials.length?`<hr><b>Materials:</b><table>${j.materials.map(m=>`<tr><td>${m.name} x${m.qty}</td><td class="right">${fmt(m.qty*m.price)}</td></tr>`).join('')}</table>`:''}
+  <hr>
+  <table>
+    <tr><td>Services subtotal</td><td class="right">${fmt(j.svcTotal)}</td></tr>
+    <tr><td>Materials subtotal</td><td class="right">${fmt(j.matTotal)}</td></tr>
+    <tr class="bold"><td>TOTAL AMOUNT</td><td class="right">${fmt(j.total)}</td></tr>
+    <tr><td>Amount Paid</td><td class="right">${fmt(j.amountPaid||0)}</td></tr>
+    <tr class="bold"><td>Outstanding Balance</td><td class="right">${fmt(outstanding)}</td></tr>
+  </table>
+  <div class="pay-status">Payment Status: ${payStatusLabel(j.paymentStatus||'Unpaid')}</div>
+  <hr>
+  <div class="center">Thank you for your business!</div>
+  <div class="center">— JABRICA ENGINEERING WORKS —</div>
+  <script>setTimeout(()=>window.print(),300);<\/script></body></html>`);
+  w.document.close();
+}
+
+// NEW: Open Record Payment modal
+function openPayModal(id){
+  const j=S.jobs.find(x=>x.id===id);if(!j)return;
+  S.payJobId=id;
+  document.getElementById('pay-jno').textContent=j.id+' — '+j.customer;
+  document.getElementById('pay-amount').value='';
+  const outstanding=outstandingBal(j.total,j.amountPaid||0);
+  document.getElementById('pay-info-box').innerHTML=`
+    <div style="background:var(--cream-light);border:1px solid var(--border);border-radius:var(--radius);padding:10px;margin-bottom:4px">
+      <div class="pay-row"><span>Total Amount</span><span style="font-weight:700">${fmt(j.total)}</span></div>
+      <div class="pay-row"><span>Amount Previously Paid</span><span style="font-weight:700;color:#3b6d11">${fmt(j.amountPaid||0)}</span></div>
+      <div class="pay-row outstanding${outstanding===0?' zero':''}"><span>Outstanding Balance</span><span>${fmt(outstanding)}</span></div>
+    </div>`;
+  document.getElementById('pay-preview').style.display='none';
+  closeModal('mod-job');
+  document.getElementById('mod-pay').classList.add('open');
+}
+
+function calcPayPreview(){
+  const j=S.jobs.find(x=>x.id===S.payJobId);if(!j)return;
+  const thisPayment=Number(document.getElementById('pay-amount').value)||0;
+  if(thisPayment<=0){document.getElementById('pay-preview').style.display='none';return;}
+  const prevPaid=j.amountPaid||0;
+  const newPaid=Math.min(prevPaid+thisPayment,j.total);
+  const newOutstanding=outstandingBal(j.total,newPaid);
+  const newStatus=calcPayStatus(j.total,newPaid);
+  document.getElementById('pp-prev').textContent=fmt(prevPaid);
+  document.getElementById('pp-this').textContent=fmt(thisPayment);
+  document.getElementById('pp-new').textContent=fmt(newPaid);
+  document.getElementById('pp-out').textContent=fmt(newOutstanding);
+  const outRow=document.getElementById('pp-out-row');
+  outRow.className='pay-row outstanding'+(newOutstanding===0?' zero':'');
+  const sb=document.getElementById('pp-status');
+  sb.textContent=newStatus;sb.className='badge '+payBadgeClass(newStatus);
+  document.getElementById('pay-preview').style.display='block';
+}
+
+function confirmPayment(){
+  const j=S.jobs.find(x=>x.id===S.payJobId);if(!j)return;
+  const thisPayment=Number(document.getElementById('pay-amount').value)||0;
+  if(thisPayment<=0){alert('Enter a valid payment amount.');return;}
+  const outstanding=outstandingBal(j.total,j.amountPaid||0);
+  if(thisPayment>outstanding){alert('Payment amount exceeds the outstanding balance of '+fmt(outstanding));return;}
+  j.amountPaid=(j.amountPaid||0)+thisPayment;
+  j.amountPaid=Math.min(j.amountPaid,j.total);
+  const newOutstanding=outstandingBal(j.total,j.amountPaid);
+  j.paymentStatus=calcPayStatus(j.total,j.amountPaid);
+  if(!j.paymentHistory)j.paymentHistory=[];
+  j.paymentHistory.push({date:new Date().toISOString(),amount:thisPayment,balance:newOutstanding});
+  save();
+  closeModal('mod-pay');
+  alert('Payment of '+fmt(thisPayment)+' recorded!\nOutstanding Balance: '+fmt(newOutstanding)+'\nPayment Status: '+j.paymentStatus);
+  renderJobs();
+}
+
+function renderJobs(){
+  const fs=document.getElementById('f-status').value;
+  const fp=document.getElementById('f-pay').value;
+  const fq=(document.getElementById('f-search').value||'').toLowerCase();
+  let jobs=S.jobs.filter(j=>{
+    if(fs&&j.status!==fs)return false;
+    if(fp&&(j.paymentStatus||'Unpaid')!==fp)return false;
+    if(fq&&!j.customer.toLowerCase().includes(fq)&&!j.id.toLowerCase().includes(fq)&&!(j.desc||'').toLowerCase().includes(fq))return false;
+    return true;
+  });
+  const c=document.getElementById('jobs-list');
+
+  // Dashboard banner
+  const cntPending=S.jobs.filter(j=>j.status==='Pending').length;
+  const cntInProg=S.jobs.filter(j=>j.status==='In Progress').length;
+  const cntDone=S.jobs.filter(j=>j.status==='Done').length;
+  const cntReleased=S.jobs.filter(j=>j.status==='Released').length;
+  const cntPaid=S.jobs.filter(j=>(j.paymentStatus||'Unpaid')==='Paid').length;
+  const cntPartial=S.jobs.filter(j=>(j.paymentStatus||'Unpaid')==='Partially Paid').length;
+  const cntUnpaid=S.jobs.filter(j=>(j.paymentStatus||'Unpaid')==='Unpaid').length;
+  const todayPaid=S.jobs.filter(j=>dk(j)===today()).reduce((a,j)=>a+(j.amountPaid||0),0);
+  const totalOutstanding=S.jobs.reduce((a,j)=>a+outstandingBal(j.total,j.amountPaid||0),0);
+  const banner=`<div class="stat-banner" style="grid-template-columns:repeat(auto-fit,minmax(100px,1fr))">
+    <div class="stat-item">
+      <div class="stat-label">Today Revenue</div>
+      <div class="stat-val">${fmt(todayPaid)}</div>
+      <div class="stat-sub">cash received</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Outstanding</div>
+      <div class="stat-val warn">${fmt(totalOutstanding)}</div>
+      <div class="stat-sub">unpaid balance</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Pending</div>
+      <div class="stat-val">${cntPending}</div>
+      <div class="stat-sub">jobs</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">In Progress</div>
+      <div class="stat-val">${cntInProg}</div>
+      <div class="stat-sub">jobs</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Done</div>
+      <div class="stat-val">${cntDone}</div>
+      <div class="stat-sub">jobs</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Released</div>
+      <div class="stat-val">${cntReleased}</div>
+      <div class="stat-sub">jobs</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Fully Paid</div>
+      <div class="stat-val" style="color:#97c459">${cntPaid}</div>
+      <div class="stat-sub">jobs</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Partial</div>
+      <div class="stat-val" style="color:#ffc107">${cntPartial}</div>
+      <div class="stat-sub">jobs</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">Utang</div>
+      <div class="stat-val warn">${cntUnpaid}</div>
+      <div class="stat-sub">jobs</div>
+    </div>
+  </div>`;
+
+  if(!jobs.length){c.innerHTML=banner+'<div class="empty"><i class="ti ti-clipboard-x" style="font-size:32px;display:block;margin-bottom:8px;color:var(--maroon)"></i>No job orders found</div>';return;}
+  c.innerHTML=banner;
+  jobs.forEach(j=>{
+    const d=document.createElement('div');d.className='ji';
+    const bc={Pending:'b-pending','In Progress':'b-inprogress',Done:'b-done',Released:'b-released'}[j.status]||'b-pending';
+    const payStatus=j.paymentStatus||'Unpaid';
+    const outstanding=outstandingBal(j.total,j.amountPaid||0);
+    const pbc=payBadgeClass(payStatus);
+    d.innerHTML=`<div class="jrow">
+      <div style="min-width:0">
+        <div class="jno">${j.id} · ${j.dateIn||''}</div>
+        <div class="jname">${j.customer}</div>
+        <div class="jmeta" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${j.desc||'(no description)'}</div>
+        <div style="margin-top:4px;display:flex;gap:5px;flex-wrap:wrap">
+          <span class="badge ${bc}">${j.status}</span>
+          <span class="badge ${pbc}">${payStatusLabel(payStatus)}</span>
+        </div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div style="font-size:15px;font-weight:700;color:var(--maroon-dark)">${fmt(j.total)}</div>
+        ${outstanding>0?`<div style="font-size:11px;color:#a32d2d;font-weight:600;margin-top:2px">Balance: ${fmt(outstanding)}</div>`:'<div style="font-size:11px;color:#3b6d11;font-weight:600;margin-top:2px">Fully Paid</div>'}
+      </div>
+    </div>`;
+    d.onclick=()=>openJobModal(j.id);c.appendChild(d);
+  });
+}
+
+function openJobModal(id){
+  const j=S.jobs.find(x=>x.id===id);if(!j)return;
+  document.getElementById('mod-jno').textContent=j.id+' · '+(j.dateIn||'');
+  document.getElementById('mod-jname').textContent=j.customer;
+  const bc={Pending:'b-pending','In Progress':'b-inprogress',Done:'b-done',Released:'b-released'}[j.status]||'b-pending';
+  const payStatus=j.paymentStatus||'Unpaid';
+  const pbc=payBadgeClass(payStatus);
+  const outstanding=outstandingBal(j.total,j.amountPaid||0);
+  const phHTML=(j.paymentHistory&&j.paymentHistory.length)?`
+    <div style="font-size:10px;color:var(--maroon);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;margin-top:4px">Payment History</div>
+    ${j.paymentHistory.map(p=>`<div class="ph-row">
+      <div><div class="ph-amt">+${fmt(p.amount)}</div><div class="ph-date">${fmtDate(p.date)}</div></div>
+      <div class="ph-bal">Balance: ${fmt(p.balance)}</div>
+    </div>`).join('')}
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);padding:6px 0;border-top:1px solid var(--border);margin-top:4px">
+      <span>Total Paid</span><span style="font-weight:700;color:#3b6d11">${fmt(j.amountPaid||0)}</span>
+    </div>`:'';
+
+  document.getElementById('mod-jbody').innerHTML=`
+    <div style="margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap">
+      <span class="badge ${bc}">${j.status}</span>
+      <span class="badge ${pbc}">${payStatus}</span>
+    </div>
+    <div style="font-size:13px;margin-bottom:3px"><i class="ti ti-phone"></i> ${j.contact||'—'}</div>
+    <div style="font-size:13px;margin-bottom:10px;color:var(--text-secondary)">${j.desc||'—'}</div>
+    <div style="font-size:12px;color:var(--text-muted)">Target out: ${j.dateOut||'not set'}</div>
+    <div class="divider"></div>
+    <div style="font-size:10px;color:var(--maroon);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px">Services</div>
+    ${j.services.map(s=>`<div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0"><span>${s.name}</span><span style="font-weight:600">${fmt(s.price)}</span></div>`).join('')||'<div style="font-size:12px;color:var(--text-muted)">None</div>'}
+    ${j.materials.length?`<div class="divider"></div><div style="font-size:10px;color:var(--maroon);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px">Materials</div>${j.materials.map(m=>`<div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0"><span>${m.name} x${m.qty}</span><span style="font-weight:600">${fmt(m.qty*m.price)}</span></div>`).join('')}`:''}
+    <div class="divider"></div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-secondary);padding:2px 0"><span>Services</span><span>${fmt(j.svcTotal)}</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-secondary);padding:2px 0"><span>Materials</span><span>${fmt(j.matTotal)}</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:700;padding:8px 0;border-top:2px solid var(--maroon);margin-top:4px;color:var(--maroon-dark)"><span>Total Amount</span><span>${fmt(j.total)}</span></div>
+    <div class="divider"></div>
+    <div style="font-size:10px;color:var(--maroon);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px">Payment Information</div>
+    <div class="paybox ${payBoxClass(payStatus)}">
+      <div class="pay-row"><span>Total Amount</span><span style="font-weight:700">${fmt(j.total)}</span></div>
+      <div class="pay-row"><span>Amount Paid</span><span style="font-weight:700;color:#3b6d11">${fmt(j.amountPaid||0)}</span></div>
+      <div class="pay-row outstanding${outstanding===0?' zero':''}"><span>Outstanding Balance</span><span>${fmt(outstanding)}</span></div>
+      <div style="margin-top:8px;display:flex;align-items:center;gap:8px"><span style="font-size:12px;color:var(--text-secondary)">Payment Status:</span><span class="badge ${pbc}">${payStatus}</span></div>
+    </div>
+    ${phHTML?`<div class="divider"></div>${phHTML}`:''}
+    <div class="divider"></div>
+    <div style="font-size:10px;color:var(--text-muted);font-weight:700;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Update Job Status:</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      ${['Pending','In Progress','Done','Released'].map(s=>`<button class="btn btn-sm${j.status===s?' btn-primary':''}" onclick="setStatus('${id}','${s}')">${s}</button>`).join('')}
+    </div>`;
+
+  // Record Payment button — prominent inside body
+  const recPayBtn = outstanding > 0
+    ? `<div style="margin-top:14px;border:2px solid #2563c7;border-radius:8px;overflow:hidden">
+        <div style="background:#e6f1fb;padding:10px 14px;font-size:12px;color:#185fa5;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center">
+          <span><i class="ti ti-alert-circle"></i> Outstanding Balance</span>
+          <span style="font-size:16px;color:#a32d2d">${fmt(outstanding)}</span>
+        </div>
+        <button class="btn btn-pay" style="width:100%;font-size:15px;padding:14px;border-radius:0;font-weight:700;letter-spacing:0.5px" onclick="openPayModal('${id}')">
+          <i class="ti ti-cash"></i>&nbsp; RECORD PAYMENT
+        </button>
+       </div>`
+    : `<div style="margin-top:14px;background:#eaf3de;border:2px solid #97c459;border-radius:8px;padding:12px;text-align:center;font-size:13px;color:#3b6d11;font-weight:700">
+        <i class="ti ti-circle-check"></i> FULLY PAID — No Outstanding Balance
+       </div>`;
+
+  document.getElementById('mod-jbody').innerHTML += recPayBtn;
+
+  document.getElementById('mod-jfoot').innerHTML=`
+    <button class="btn btn-sm btn-outline" onclick="printReceipt(S.jobs.find(x=>x.id==='${id}'))"><i class="ti ti-printer"></i> Print</button>
+    ${outstanding>0?`<button class="btn btn-sm btn-pay" onclick="openPayModal('${id}')"><i class="ti ti-cash"></i> Record Payment</button>`:''}
+    <button class="btn btn-sm btn-danger" onclick="delJob('${id}')"><i class="ti ti-trash"></i> Delete</button>
+    <button class="btn btn-sm btn-primary" onclick="closeModal('mod-job')">Close</button>`;
+  document.getElementById('mod-job').classList.add('open');
+}
+
+function setStatus(id,status){
+  const j=S.jobs.find(x=>x.id===id);
+  if(!j) return;
+  if(status==='Released'){
+    const outstanding=outstandingBal(j.total,j.amountPaid||0);
+    if(outstanding>0){
+      const proceed=confirm(
+        'WARNING: Unpaid Balance\n\n'+
+        'This job order still has an unpaid balance of '+fmt(outstanding)+'.\n\n'+
+        'Customer: '+j.customer+'\n'+
+        'Total: '+fmt(j.total)+'  |  Paid: '+fmt(j.amountPaid||0)+'  |  Balance: '+fmt(outstanding)+'\n\n'+
+        'Do you still want to release this job order?\n'+
+        '(The customer may collect on credit / utang)'
+      );
+      if(!proceed) return;
+    }
+  }
+  j.status=status;save();openJobModal(id);renderJobs();
+}
+function delJob(id){
+  if(!confirm('Delete this job order?'))return;
+  S.jobs=S.jobs.filter(j=>j.id!==id);save();closeModal('mod-job');renderJobs();
+}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal('mod-job');closeModal('mod-pay');}});
+document.getElementById('mod-job').addEventListener('click',e=>{if(e.target===document.getElementById('mod-job'))closeModal('mod-job')});
+document.getElementById('mod-pay').addEventListener('click',e=>{if(e.target===document.getElementById('mod-pay'))closeModal('mod-pay')});
+
+function setRtab(t){
+  S.rtab=t;
+  document.querySelectorAll('.rtab').forEach((b,i)=>b.classList.toggle('active',['daily','weekly','monthly'][i]===t));
+  renderReport();
+}
+function destroyChart(){if(chartInst){chartInst.destroy();chartInst=null;}}
+function makeChart(id,labels,data){
+  destroyChart();const ctx=document.getElementById(id);if(!ctx)return;
+  chartInst=new Chart(ctx,{type:'bar',data:{labels,datasets:[{label:'Revenue',data,backgroundColor:'rgba(125,26,26,0.12)',borderColor:'#7d1a1a',borderWidth:2,borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.parsed.y)},backgroundColor:'#1a0000',titleColor:'#fff',bodyColor:'rgba(255,255,255,0.85)'}},
+      scales:{x:{grid:{display:false},ticks:{color:'#8a7a6a',font:{size:11},maxRotation:45,autoSkip:false}},y:{grid:{color:'rgba(125,26,26,0.06)'},ticks:{color:'#8a7a6a',font:{size:11},callback:v=>fmtS(v)},beginAtZero:true}}}});
+}
+function svcBreakdown(jobs){
+  const map={};jobs.forEach(j=>(j.services||[]).forEach(s=>{map[s.name]=(map[s.name]||0)+Number(s.price)}));
+  const entries=Object.entries(map).sort((a,b)=>b[1]-a[1]);
+  if(!entries.length)return'<div class="empty">No services data</div>';
+  const max=entries[0][1];
+  return entries.map(([n,t])=>`<div class="bkrow"><div style="flex:1"><div style="display:flex;justify-content:space-between"><span>${n}</span><span style="font-weight:600;color:var(--maroon-dark)">${fmt(t)}</span></div><div class="bkbar-bg"><div class="bkbar-fill" style="width:${Math.round(t/max*100)}%"></div></div></div></div>`).join('');
+}
+function metricsHTML(jobs,label,extra=''){
+  // Revenue = actual amount paid (not total)
+  const rel=jobs.filter(j=>j.status==='Released'||j.amountPaid>0);
+  const totalPaid=jobs.reduce((a,j)=>a+(j.amountPaid||0),0);
+  const totalOutstanding=jobs.reduce((a,j)=>a+outstandingBal(j.total,j.amountPaid||0),0);
+  const svc=jobs.reduce((a,j)=>a+j.svcTotal,0);
+  return`<div class="metric-grid">
+    <div class="metric"><div class="mlabel">${label} Revenue</div><div class="mval">${fmt(totalPaid)}</div><div class="msub">actual cash received</div></div>
+    <div class="metric"><div class="mlabel">Services</div><div class="mval">${fmt(svc)}</div></div>
+    <div class="metric outstanding-metric"><div class="mlabel">Outstanding</div><div class="mval danger">${fmt(totalOutstanding)}</div><div class="msub">unpaid balance</div></div>
+    ${extra}
+  </div>`;
+}
+function renderReport(){
+  if(S.rtab==='daily')renderDaily();
+  else if(S.rtab==='weekly')renderWeekly();
+  else renderMonthly();
+}
+function renderDaily(){
+  const jobs=S.jobs;const base=new Date();base.setHours(0,0,0,0);
+  const tgt=addDays(base,S.dOff);const tgtK=isoD(tgt);
+  const dayJobs=jobs.filter(j=>dk(j)===tgtK);
+  const label=S.dOff===0?'TODAY':tgt.toLocaleDateString('en-PH',{weekday:'long',month:'short',day:'numeric',year:'numeric'}).toUpperCase();
+  const last7=[],l7L=[];
+  for(let i=-6;i<=0;i++){const d=addDays(tgt,i),k=isoD(d);last7.push(jobs.filter(j=>dk(j)===k).reduce((a,j)=>a+(j.amountPaid||0),0));l7L.push(d.toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric'}));}
+  document.getElementById('report-body').innerHTML=`
+    <div class="pnav"><button onclick="S.dOff--;renderReport()"><i class="ti ti-chevron-left"></i></button><div class="plabel">${label}</div><button onclick="if(S.dOff<0){S.dOff++;renderReport()}" ${S.dOff>=0?'style="opacity:0.3;pointer-events:none"':''}><i class="ti ti-chevron-right"></i></button></div>
+    ${metricsHTML(dayJobs,'Daily')}
+    <div class="card"><div class="section-header"><span><i class="ti ti-chart-bar"></i> Last 7 Days (Cash Received)</span></div><div class="card-body"><div class="chart-wrap" style="height:200px"><canvas id="rchart"></canvas></div></div></div>
+    <div class="card"><div class="section-header"><span><i class="ti ti-tool"></i> Services Breakdown</span></div><div class="card-body">${dayJobs.length?svcBreakdown(dayJobs):'<div class="empty">No jobs on this day</div>'}</div></div>`;
+  setTimeout(()=>makeChart('rchart',l7L,last7),50);
+}
+function renderWeekly(){
+  const jobs=S.jobs;const now=new Date();now.setHours(0,0,0,0);
+  const ws=new Date(startOfWeek(now));ws.setDate(ws.getDate()+S.wOff*7);const we=addDays(ws,6);
+  const wsK=isoD(ws),weK=isoD(we);
+  const wJobs=jobs.filter(j=>{const k=dk(j);return k>=wsK&&k<=weK});
+  const labels=[],data=[];
+  for(let i=0;i<7;i++){const d=addDays(ws,i),k=isoD(d);labels.push(d.toLocaleDateString('en-PH',{weekday:'short'}));data.push(jobs.filter(j=>dk(j)===k).reduce((a,j)=>a+(j.amountPaid||0),0));}
+  const wl=ws.toLocaleDateString('en-PH',{month:'short',day:'numeric'})+' – '+we.toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'});
+  document.getElementById('report-body').innerHTML=`
+    <div class="pnav"><button onclick="S.wOff--;renderReport()"><i class="ti ti-chevron-left"></i></button><div class="plabel">${S.wOff===0?'THIS WEEK':wl.toUpperCase()}</div><button onclick="if(S.wOff<0){S.wOff++;renderReport()}" ${S.wOff>=0?'style="opacity:0.3;pointer-events:none"':''}><i class="ti ti-chevron-right"></i></button></div>
+    ${metricsHTML(wJobs,'Weekly')}
+    <div class="card"><div class="section-header"><span><i class="ti ti-chart-bar"></i> Cash Received Per Day</span></div><div class="card-body"><div class="chart-wrap" style="height:200px"><canvas id="rchart"></canvas></div></div></div>
+    <div class="card"><div class="section-header"><span><i class="ti ti-tool"></i> Services Breakdown</span></div><div class="card-body">${wJobs.length?svcBreakdown(wJobs):'<div class="empty">No jobs this week</div>'}</div></div>`;
+  setTimeout(()=>makeChart('rchart',labels,data),50);
+}
+function renderMonthly(){
+  const jobs=S.jobs;const now=new Date();
+  const tgt=new Date(now.getFullYear(),now.getMonth()+S.mOff,1);
+  const y=tgt.getFullYear(),m=tgt.getMonth()+1;
+  const pfx=`${y}-${String(m).padStart(2,'0')}`;
+  const mJobs=jobs.filter(j=>dk(j).startsWith(pfx));
+  const dim=new Date(y,m,0).getDate();
+  const wkTot=[0,0,0,0,0];
+  for(let d=1;d<=dim;d++){const k=`${pfx}-${String(d).padStart(2,'0')}`;const t=jobs.filter(j=>dk(j)===k).reduce((a,j)=>a+(j.amountPaid||0),0);wkTot[Math.min(Math.floor((d-1)/7),4)]+=t;}
+  const l6=[],l6L=[];
+  for(let i=-5;i<=0;i++){const d=new Date(y,m-1+i,1);const p=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;l6.push(jobs.filter(j=>dk(j).startsWith(p)).reduce((a,j)=>a+(j.amountPaid||0),0));l6L.push(d.toLocaleDateString('en-PH',{month:'short',year:'2-digit'}));}
+  const mlabel=tgt.toLocaleDateString('en-PH',{month:'long',year:'numeric'}).toUpperCase();
+  const relJobs=mJobs.filter(j=>j.amountPaid>0);
+  const avgDay=relJobs.length?fmt(Math.round(mJobs.reduce((a,j)=>a+(j.amountPaid||0),0)/dim)):'₱0.00';
+  const extra=`<div class="metric"><div class="mlabel">Daily Avg</div><div class="mval">${avgDay}</div></div>`;
+  const numWeeks=Math.ceil(dim/7);const maxWk=Math.max(...wkTot.slice(0,numWeeks))||1;
+  const wkRows=wkTot.slice(0,numWeeks).map((t,i)=>`<div class="bkrow"><div style="flex:1"><div style="display:flex;justify-content:space-between"><span>Week ${i+1}</span><span style="font-weight:600;color:var(--maroon-dark)">${fmt(t)}</span></div><div class="bkbar-bg"><div class="bkbar-fill" style="width:${Math.round(t/maxWk*100)}%"></div></div></div></div>`).join('');
+  document.getElementById('report-body').innerHTML=`
+    <div class="pnav"><button onclick="S.mOff--;renderReport()"><i class="ti ti-chevron-left"></i></button><div class="plabel">${S.mOff===0?'THIS MONTH':mlabel}</div><button onclick="if(S.mOff<0){S.mOff++;renderReport()}" ${S.mOff>=0?'style="opacity:0.3;pointer-events:none"':''}><i class="ti ti-chevron-right"></i></button></div>
+    ${metricsHTML(mJobs,'Monthly',extra)}
+    <div class="card"><div class="section-header"><span><i class="ti ti-chart-bar"></i> Last 6 Months (Cash Received)</span></div><div class="card-body"><div class="chart-wrap" style="height:200px"><canvas id="rchart"></canvas></div></div></div>
+    <div class="card"><div class="section-header"><span><i class="ti ti-calendar-week"></i> Weekly Breakdown</span></div><div class="card-body">${wkTot.some(v=>v>0)?wkRows:'<div class="empty">No payments this month</div>'}</div></div>
+    <div class="card"><div class="section-header"><span><i class="ti ti-tool"></i> Services Breakdown</span></div><div class="card-body">${mJobs.length?svcBreakdown(mJobs):'<div class="empty">No jobs this month</div>'}</div></div>`;
+  setTimeout(()=>makeChart('rchart',l6L,l6),50);
+}
+
+// ===================== SETTINGS =====================
+const DEFAULT_CFG={tz:'Asia/Manila',datefmt:'long',timefmt:'12',bizname:'Jabrica Engineering Works',address:'',phone:''};
+let CFG=Object.assign({},DEFAULT_CFG,JSON.parse(localStorage.getItem('jbw_cfg')||'{}'));
+
+function saveCFG(){localStorage.setItem('jbw_cfg',JSON.stringify(CFG));}
+
+function nowInTZ(){
+  try{return new Date(new Date().toLocaleString('en-US',{timeZone:CFG.tz}));}
+  catch(e){return new Date();}
+}
+
+function fmtDateCFG(d){
+  const opts={timeZone:CFG.tz};
+  if(CFG.datefmt==='long') return d.toLocaleDateString('en-PH',{...opts,weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  if(CFG.datefmt==='medium') return d.toLocaleDateString('en-PH',{...opts,year:'numeric',month:'short',day:'numeric'});
+  if(CFG.datefmt==='short') return d.toLocaleDateString('en-PH',{...opts,year:'numeric',month:'2-digit',day:'2-digit'});
+  // ISO
+  try{
+    const s=new Date(d.toLocaleString('en-US',{timeZone:CFG.tz}));
+    return s.getFullYear()+'-'+String(s.getMonth()+1).padStart(2,'0')+'-'+String(s.getDate()).padStart(2,'0');
+  }catch(e){return d.toISOString().slice(0,10);}
+}
+
+function fmtTimeCFG(d){
+  const opts={timeZone:CFG.tz,hour:'2-digit',minute:'2-digit',second:'2-digit'};
+  if(CFG.timefmt==='24') return d.toLocaleTimeString('en-PH',{...opts,hour12:false});
+  return d.toLocaleTimeString('en-PH',{...opts,hour12:true});
+}
+
+function todayInTZ(){
+  try{
+    const d=new Date(new Date().toLocaleString('en-US',{timeZone:CFG.tz}));
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }catch(e){return new Date().toISOString().slice(0,10);}
+}
+
+function updateTopbarClock(){
+  const now=new Date();
+  const dateStr=fmtDateCFG(now).toUpperCase();
+  const timeStr=fmtTimeCFG(now);
+  document.getElementById('tbar-date').textContent=dateStr+' · '+timeStr;
+}
+
+// Override today() to use configured timezone
+function today(){return todayInTZ();}
+
+let clockInterval=setInterval(updateTopbarClock,1000);
+
+function previewTime(){
+  const tz=document.getElementById('cfg-tz').value;
+  const df=document.getElementById('cfg-datefmt').value;
+  const tf=document.getElementById('cfg-timefmt').value;
+  const now=new Date();
+  try{
+    const dateOpts={timeZone:tz};
+    let dateStr='';
+    if(df==='long') dateStr=now.toLocaleDateString('en-PH',{...dateOpts,weekday:'long',year:'numeric',month:'long',day:'numeric'});
+    else if(df==='medium') dateStr=now.toLocaleDateString('en-PH',{...dateOpts,year:'numeric',month:'short',day:'numeric'});
+    else if(df==='short') dateStr=now.toLocaleDateString('en-PH',{...dateOpts,year:'numeric',month:'2-digit',day:'2-digit'});
+    else{const s=new Date(now.toLocaleString('en-US',{timeZone:tz}));dateStr=s.getFullYear()+'-'+String(s.getMonth()+1).padStart(2,'0')+'-'+String(s.getDate()).padStart(2,'0');}
+    const timeStr=now.toLocaleTimeString('en-PH',{timeZone:tz,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:tf==='12'});
+    const zoneStr=now.toLocaleTimeString('en-US',{timeZone:tz,timeZoneName:'long'}).split(' ').slice(3).join(' ');
+    document.getElementById('tz-preview-date').textContent=dateStr.toUpperCase();
+    document.getElementById('tz-preview-time').textContent=timeStr;
+    document.getElementById('tz-preview-zone').textContent=tz+' — '+zoneStr;
+  }catch(e){
+    document.getElementById('tz-preview-date').textContent='Invalid timezone';
+  }
+}
+
+let previewInterval=null;
+
+function saveSettings(){
+  CFG.tz=document.getElementById('cfg-tz').value;
+  CFG.datefmt=document.getElementById('cfg-datefmt').value;
+  CFG.timefmt=document.getElementById('cfg-timefmt').value;
+  saveCFG();
+  updateTopbarClock();
+  const msg=document.getElementById('settings-saved-msg');
+  msg.style.display='block';
+  setTimeout(()=>msg.style.display='none',3000);
+}
+
+function resetSettings(){
+  if(!confirm('Reset timezone and date/time format to default (Asia/Manila, 12-hour)?')) return;
+  CFG.tz=DEFAULT_CFG.tz;CFG.datefmt=DEFAULT_CFG.datefmt;CFG.timefmt=DEFAULT_CFG.timefmt;
+  saveCFG();
+  loadSettingsForm();
+  updateTopbarClock();
+  previewTime();
+}
+
+function saveBizSettings(){
+  CFG.bizname=document.getElementById('cfg-bizname').value||DEFAULT_CFG.bizname;
+  CFG.address=document.getElementById('cfg-address').value;
+  CFG.phone=document.getElementById('cfg-phone').value;
+  saveCFG();
+  const msg=document.getElementById('biz-saved-msg');
+  msg.style.display='block';
+  setTimeout(()=>msg.style.display='none',3000);
+}
+
+function loadSettingsForm(){
+  document.getElementById('cfg-tz').value=CFG.tz||DEFAULT_CFG.tz;
+  document.getElementById('cfg-datefmt').value=CFG.datefmt||DEFAULT_CFG.datefmt;
+  document.getElementById('cfg-timefmt').value=CFG.timefmt||DEFAULT_CFG.timefmt;
+  document.getElementById('cfg-bizname').value=CFG.bizname||'';
+  document.getElementById('cfg-address').value=CFG.address||'';
+  document.getElementById('cfg-phone').value=CFG.phone||'';
+  previewTime();
+}
+
+// Patch showPage to load settings form and start preview clock
+const _origShowPage=showPage;
+function showPage(p){
+  const map={jobs:0,new:1,reports:2,settings:3};
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  if(map[p]!==undefined) document.querySelectorAll('.nb')[map[p]].classList.add('active');
+  if(p==='new')initNew();
+  if(p==='jobs')renderJobs();
+  if(p==='reports')renderReport();
+  if(p==='settings'){
+    loadSettingsForm();
+    // Live preview clock on settings page
+    if(previewInterval) clearInterval(previewInterval);
+    previewInterval=setInterval(previewTime,1000);
+  } else {
+    if(previewInterval){clearInterval(previewInterval);previewInterval=null;}
+  }
+}
+
+// Patch printReceipt to use business info from settings
+const _origPrintReceipt=printReceipt;
+function printReceipt(j){
+  const w=window.open('','_blank','width=380,height=720');if(!w)return;
+  const outstanding=outstandingBal(j.total,j.amountPaid||0);
+  const bizName=CFG.bizname||'Jabrica Engineering Works';
+  const bizAddr=CFG.address?`<div class="center">${CFG.address}</div>`:'';
+  const bizPhone=CFG.phone?`<div class="center">${CFG.phone}</div>`:'';
+  const printDate=fmtDateCFG(new Date())+' '+fmtTimeCFG(new Date());
+  w.document.write(`<!DOCTYPE html><html><head><title>Receipt ${j.id}</title><style>
+    @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@700&display=swap');
+    body{font-family:monospace;font-size:12px;padding:16px;max-width:300px;margin:0 auto}
+    h2{text-align:center;font-size:15px;margin-bottom:2px;font-family:'Oswald',Impact,sans-serif;letter-spacing:2px}
+    .sub{text-align:center;font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:2px}
+    .center{text-align:center;font-size:11px}.right{text-align:right}
+    hr{border:none;border-top:1px dashed #999;margin:8px 0}
+    table{width:100%}td{padding:2px 0;vertical-align:top}
+    .bold{font-weight:bold;font-size:13px}
+    .pay-status{text-align:center;font-weight:bold;font-size:13px;padding:4px;border:1px solid #999;margin:6px 0}
+  </style></head><body>
+  <h2>${bizName.toUpperCase()}</h2>
+  ${bizAddr}${bizPhone}
+  <div class="sub">Job Order Receipt</div>
+  <div class="center">${printDate}</div>
+  <hr>
+  <div><b>JO#:</b> ${j.id}</div>
+  <div><b>Customer:</b> ${j.customer}</div>
+  <div><b>Contact:</b> ${j.contact||'—'}</div>
+  <div><b>Date in:</b> ${j.dateIn||'—'}</div>
+  ${j.dateOut?`<div><b>Target out:</b> ${j.dateOut}</div>`:''}
+  <div><b>Work:</b> ${j.desc||'—'}</div>
+  <hr>
+  <b>Services:</b>
+  <table>${j.services.map(s=>`<tr><td>${s.name}</td><td class="right">${fmt(s.price)}</td></tr>`).join('')||'<tr><td colspan="2">None</td></tr>'}</table>
+  ${j.materials.length?`<hr><b>Materials:</b><table>${j.materials.map(m=>`<tr><td>${m.name} x${m.qty}</td><td class="right">${fmt(m.qty*m.price)}</td></tr>`).join('')}</table>`:''}
+  <hr>
+  <table>
+    <tr><td>Services subtotal</td><td class="right">${fmt(j.svcTotal)}</td></tr>
+    <tr><td>Materials subtotal</td><td class="right">${fmt(j.matTotal)}</td></tr>
+    <tr class="bold"><td>TOTAL AMOUNT</td><td class="right">${fmt(j.total)}</td></tr>
+    <tr><td>Amount Paid</td><td class="right">${fmt(j.amountPaid||0)}</td></tr>
+    <tr class="bold"><td>Outstanding Balance</td><td class="right">${fmt(outstanding)}</td></tr>
+  </table>
+  <div class="pay-status">Payment Status: ${payStatusLabel(j.paymentStatus||'Unpaid')}</div>
+  <hr>
+  <div class="center">Thank you for your business!</div>
+  <div class="center">— ${bizName.toUpperCase()} —</div>
+  <script>setTimeout(()=>window.print(),300);<\/script></body></html>`);
+  w.document.close();
+}
+
+// Init topbar clock
+updateTopbarClock();
+renderJobs();
+
+// ===================== SERVICE WORKER + PWA =====================
+let deferredInstallPrompt = null;
+
+// Register Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(reg => console.log('SW registered:', reg.scope))
+      .catch(err => console.warn('SW registration failed:', err));
+  });
+}
+
+// Online / Offline detection
+function updateOnlineStatus() {
+  const banner = document.getElementById('offline-banner');
+  if (!navigator.onLine) {
+    banner.classList.add('show');
+  } else {
+    banner.classList.remove('show');
+  }
+}
+window.addEventListener('online', updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+updateOnlineStatus();
+
+// PWA Install prompt
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const bar = document.getElementById('install-bar');
+  if (bar) bar.classList.add('show');
+});
+
+function installApp() {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  deferredInstallPrompt.userChoice.then(choice => {
+    deferredInstallPrompt = null;
+    document.getElementById('install-bar').classList.remove('show');
+  });
+}
+
+function dismissInstall() {
+  document.getElementById('install-bar').classList.remove('show');
+  deferredInstallPrompt = null;
+}
+
+window.addEventListener('appinstalled', () => {
+  const bar = document.getElementById('install-bar');
+  if (bar) bar.classList.remove('show');
+  deferredInstallPrompt = null;
+});
+</script>
+
+<!-- Offline Banner -->
+<div class="offline-banner" id="offline-banner">
+  <i class="ti ti-wifi-off"></i> &nbsp; You are offline — Jabrica POS is still working. All data is saved locally.
+</div>
+
+<!-- Install to Home Screen Banner -->
+<div class="install-bar" id="install-bar">
+  <div class="install-bar-txt">
+    <div class="install-bar-title"><i class="ti ti-device-mobile"></i> Install Jabrica POS</div>
+    <div class="install-bar-sub">Add to home screen for offline use — works like a real app!</div>
+  </div>
+  <button class="btn btn-sm" onclick="dismissInstall()" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.3);color:#fff;flex-shrink:0">Later</button>
+  <button class="btn btn-sm btn-primary" onclick="installApp()" style="flex-shrink:0;white-space:nowrap"><i class="ti ti-download"></i> Install</button>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "name": "Jabrica Engineering Works POS",
+  "short_name": "Jabrica POS",
+  "description": "Job Order and Point of Sale system for Jabrica Engineering Works",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#1a0000",
+  "theme_color": "#7d1a1a",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["business", "productivity"],
+  "lang": "en-PH"
+}

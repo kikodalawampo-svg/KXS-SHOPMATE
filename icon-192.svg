@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="32" fill="#5c1111"/>
+  <!-- gear ring -->
+  <circle cx="96" cy="96" r="68" fill="none" stroke="white" stroke-width="12"/>
+  <!-- gear teeth 8x -->
+  <rect x="88" y="10" width="16" height="28" rx="4" fill="white"/>
+  <rect x="88" y="154" width="16" height="28" rx="4" fill="white"/>
+  <rect x="10" y="88" width="28" height="16" rx="4" fill="white"/>
+  <rect x="154" y="88" width="28" height="16" rx="4" fill="white"/>
+  <rect x="35" y="26" width="16" height="28" rx="4" fill="white" transform="rotate(45 43 40)"/>
+  <rect x="141" y="26" width="16" height="28" rx="4" fill="white" transform="rotate(-45 149 40)"/>
+  <rect x="35" y="138" width="16" height="28" rx="4" fill="white" transform="rotate(-45 43 152)"/>
+  <rect x="141" y="138" width="16" height="28" rx="4" fill="white" transform="rotate(45 149 152)"/>
+  <!-- inner circle -->
+  <circle cx="96" cy="96" r="44" fill="#5c1111"/>
+  <circle cx="96" cy="96" r="38" fill="none" stroke="white" stroke-width="4"/>
+  <!-- J letter split: left=white, right=dark -->
+  <text x="96" y="124" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="64" font-weight="900" fill="white">J</text>
+  <rect x="60" y="60" width="36" height="70" fill="#5c1111"/>
+  <text x="96" y="124" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="64" font-weight="900" fill="white" clip-path="url(#lh)">J</text>
+  <text x="96" y="124" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="64" font-weight="900" fill="#3a0808" clip-path="url(#rh)">J</text>
+  <defs>
+    <clipPath id="lh"><rect x="0" y="0" width="96" height="192"/></clipPath>
+    <clipPath id="rh"><rect x="96" y="0" width="96" height="192"/></clipPath>
+  </defs>
+</svg>
